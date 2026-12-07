@@ -6,12 +6,13 @@ pipeline {
         REMOTE_HOST = credentials('VPS-IP')
         REMOTE_PATH = "/var/www/html/playground/tic-tac-toe"
         SSH_CRED_ID = "VPS-Key"
+        KNOWN_HOSTS = credentials('VPS-Known-Hosts')
     }
     
     stages {        
         stage("Install Dependencies") {
             steps {
-                bat """
+                sh """
                 npm install
                 """
             }
@@ -19,7 +20,7 @@ pipeline {
         
         stage("Build") {
             steps {
-                bat """
+                sh """
                 npm run build
                 """
             }
@@ -28,8 +29,8 @@ pipeline {
         stage("Deploy") {
             steps {
                 withCredentials([sshUserPrivateKey(credentialsId: env.SSH_CRED_ID, keyFileVariable: 'SSH_KEY')]) {
-                    bat '''
-                    scp -i %SSH_KEY% -r .\\build\\* %REMOTE_USER%@%REMOTE_HOST%:%REMOTE_PATH%
+                    sh '''
+                    scp -i "$SSH_KEY" -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes -r build/* "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH"
                     '''
                 }
             }
@@ -38,9 +39,9 @@ pipeline {
         stage("Set Permissions") {
             steps {
                 withCredentials([sshUserPrivateKey(credentialsId: env.SSH_CRED_ID, keyFileVariable: 'SSH_KEY')]) {
-                    bat """
-                    ssh -i %SSH_KEY% %REMOTE_USER%@%REMOTE_HOST% "sudo chmod -R 644 %REMOTE_PATH%/static && sudo chmod -R +X %REMOTE_PATH%/static"
-                    """
+                    sh '''
+                    ssh -i "$SSH_KEY" -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes "$REMOTE_USER@$REMOTE_HOST" "sudo chmod -R 644 $REMOTE_PATH/static && sudo chmod -R +X $REMOTE_PATH/static"
+                    '''
                 }
             }
         }
