@@ -40,7 +40,7 @@ pipeline {
             steps {
                 withCredentials([sshUserPrivateKey(credentialsId: env.SSH_CRED_ID, keyFileVariable: 'SSH_KEY')]) {
                     sh '''
-                    ssh -i "$SSH_KEY" -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes "$REMOTE_USER@$REMOTE_HOST" "sudo chmod -R 644 $REMOTE_PATH/static && sudo chmod -R +X $REMOTE_PATH/static"
+                    ssh -i "$SSH_KEY" -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes "$REMOTE_USER@$REMOTE_HOST" "sudo chmod -R 644 $REMOTE_PATH/assets && sudo chmod -R +X $REMOTE_PATH/assets"
                     '''
                 }
             }
