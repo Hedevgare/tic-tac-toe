@@ -1,12 +1,14 @@
 {
   "name": "tic-tac-toe",
+  "type": "module",
   "version": "1.0.0",
   "description": "Tic tac toe game",
   "main": "index.js",
   "homepage": ".",
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build"
+    "build": "vite build",
+    "dev": "vite"
   },
   "author": "Edgar Moreira",
   "license": "ISC",
@@ -16,7 +18,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "react-scripts": "^5.0.1"
+    "vite": "^8.4.1"
   },
   "browserslist": {
     "production": [
